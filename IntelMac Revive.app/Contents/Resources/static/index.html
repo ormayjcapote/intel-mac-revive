@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IntelMac Revive</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <div>
+          <h1>IntelMac Revive</h1>
+          <span class="subtitle" data-i18n="brand_sub">Edición Intel x86_64</span>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-tab="dashboard" data-i18n="nav_dashboard">📊 Panel General</button>
+        <button class="nav-item" data-tab="oclp" data-i18n="nav_oclp">🚀 Actualizar macOS (OCLP)</button>
+        <button class="nav-item" data-tab="cleanup" data-i18n="nav_cleanup">🧹 Limpieza Segura</button>
+        <button class="nav-item" data-tab="optimize" data-i18n="nav_optimize">⚙️ Optimización Intel</button>
+        <button class="nav-item" data-tab="startup" data-i18n="nav_startup">🚦 Apps de Inicio</button>
+        <button class="nav-item" data-tab="tools" data-i18n="nav_tools">🧰 Herramientas Esenciales</button>
+      </nav>
+
+      <div class="donate-box">
+        <div class="donate-title" data-i18n="donate_title">☕ Apoyar al desarrollador</div>
+        <div class="donate-email">PayPal: ormayjcapote@gmail.com</div>
+        <div class="donate-actions">
+          <button id="btn-donate" class="btn btn-primary btn-sm" data-i18n="donate_btn">Donar</button>
+          <button id="btn-copy-paypal" class="btn btn-secondary btn-sm" data-i18n="copy_btn">Copiar</button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div id="sidebar-model" class="pill">Detectando Mac...</div>
+        <div id="sidebar-os" class="meta">macOS ...</div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <div>
+          <h2 id="page-title">Panel General</h2>
+          <p id="page-subtitle" class="muted">Salud en tiempo real de tu MacBook Intel</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-lang" class="btn btn-secondary" title="Cambiar idioma / Switch language">🌐 EN</button>
+          <button id="btn-theme" class="btn btn-secondary" title="Tema claro / oscuro">☀️ Claro</button>
+          <button id="btn-refresh" class="btn btn-secondary" data-i18n="btn_refresh">↻ Actualizar</button>
+        </div>
+      </header>
+
+      <div id="toast" class="toast hidden"></div>
+
+      <!-- TAB: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel active">
+        <div class="cards-grid">
+          <div class="card">
+            <div class="card-label" data-i18n="card_cpu">Procesador y Modelo</div>
+            <div id="dash-model" class="card-value">—</div>
+            <div id="dash-cpu" class="card-sub">—</div>
+          </div>
+          <div class="card">
+            <div class="card-label" data-i18n="card_ram">Memoria RAM</div>
+            <div id="dash-ram" class="card-value">—</div>
+            <div class="progress"><div id="dash-ram-bar" class="progress-fill"></div></div>
+            <div id="dash-ram-sub" class="card-sub">—</div>
+          </div>
+          <div class="card">
+            <div class="card-label" data-i18n="card_disk">Almacenamiento SSD</div>
+            <div id="dash-disk" class="card-value">—</div>
+            <div class="progress"><div id="dash-disk-bar" class="progress-fill"></div></div>
+            <div id="dash-disk-sub" class="card-sub">—</div>
+          </div>
+          <div class="card">
+            <div class="card-label" data-i18n="card_batt">Salud de Batería</div>
+            <div id="dash-batt" class="card-value">—</div>
+            <div id="dash-batt-sub" class="card-sub">—</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="panel">
+            <h3 data-i18n="proc_title">🔥 Procesos con mayor consumo</h3>
+            <p class="muted" data-i18n="proc_desc">Detecta qué aplicaciones están calentando tu CPU Intel o consumiendo RAM.</p>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-i18n="th_proc">Proceso</th>
+                  <th>PID</th>
+                  <th>CPU %</th>
+                  <th>RAM %</th>
+                </tr>
+              </thead>
+              <tbody id="proc-table-body">
+                <tr><td colspan="4" class="muted">...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="panel">
+            <h3 data-i18n="batt_tips_title">🔋 Recomendaciones para tu Batería</h3>
+            <ul id="battery-tips" class="tips-list"></ul>
+            <hr class="divider" />
+            <h3 data-i18n="sw_status_title">🛡️ Estado de Software</h3>
+            <div id="software-badges" class="badges"></div>
+            <div style="margin-top: 14px;">
+              <button id="btn-check-updates" class="btn btn-primary" data-i18n="btn_check_updates">Buscar actualizaciones de macOS</button>
+            </div>
+            <pre id="update-output" class="console-box hidden"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: OCLP -->
+      <section id="tab-oclp" class="tab-panel">
+        <div class="panel">
+          <h3 data-i18n="oclp_title">🚀 Asistente OpenCore Legacy Patcher (OCLP)</h3>
+          <p class="muted" data-i18n="oclp_desc">
+            Con OpenCore Legacy Patcher (open-source), puedes instalar macOS Sonoma (14) o Sequoia (15) de forma segura en tu Mac Intel descontinuada.
+          </p>
+          <div id="oclp-checks" class="checks-list"></div>
+          <div id="oclp-notes" class="callout"></div>
+          <h4 style="margin-top: 20px;" data-i18n="oclp_steps_title">Guía Paso a Paso Segura</h4>
+          <ol id="oclp-steps" class="steps-list"></ol>
+          <div class="action-row">
+            <button id="btn-open-oclp-releases" class="btn btn-primary" data-i18n="btn_oclp_dl">Descargar OCLP Oficial (GitHub)</button>
+            <button id="btn-open-oclp-docs" class="btn btn-secondary" data-i18n="btn_oclp_docs">Abrir Guía Oficial Dortania</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: CLEANUP -->
+      <section id="tab-cleanup" class="tab-panel">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h3 data-i18n="cleanup_title">🧹 Escáner y Limpieza Segura</h3>
+              <p class="muted" data-i18n="cleanup_desc">Libera espacio en tu SSD eliminando cachés temporales de usuario y logs sin tocar archivos del sistema.</p>
+            </div>
+            <button id="btn-rescan" class="btn btn-secondary" data-i18n="btn_rescan">↻ Volver a escanear</button>
+          </div>
+          <div id="cleanup-summary" class="callout">...</div>
+          <div id="cleanup-list" class="cleanup-list"></div>
+          <div class="action-row">
+            <button id="btn-run-cleanup" class="btn btn-danger" data-i18n="btn_run_cleanup">Limpiar elementos seleccionados</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: OPTIMIZE -->
+      <section id="tab-optimize" class="tab-panel">
+        <div class="panel">
+          <h3 data-i18n="opt_title">⚙️ Optimizaciones para Mac Intel</h3>
+          <p class="muted" data-i18n="opt_desc">Ajustes seguros a nivel de usuario para reducir carga en la GPU Intel integrada y hacer tu Mac más ágil.</p>
+          <div id="opt-list" class="opt-list"></div>
+          <hr class="divider" />
+          <h4 data-i18n="quick_maint">Mantenimiento Rápido</h4>
+          <div class="action-row">
+            <button id="btn-flush-dns" class="btn btn-secondary" data-i18n="btn_flush_dns">🌐 Limpiar caché DNS</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: STARTUP -->
+      <section id="tab-startup" class="tab-panel">
+        <div class="panel">
+          <h3 data-i18n="startup_title">🚦 Agentes de Inicio del Usuario (LaunchAgents)</h3>
+          <p class="muted" data-i18n="startup_desc">Desactiva procesos en segundo plano que ralentizan el arranque y consumen batería. Puedes reactivarlos cuando quieras.</p>
+          <div id="agents-list" class="opt-list">...</div>
+        </div>
+      </section>
+
+      <!-- TAB: TOOLS -->
+      <section id="tab-tools" class="tab-panel">
+        <div class="panel">
+          <h3 data-i18n="tools_title">🧰 Herramientas Esenciales para Mac Intel</h3>
+          <p class="muted" data-i18n="tools_desc">Software moderno, ligero y con soporte activo para mantener tu MacBook Pro 2017 segura y productiva por años.</p>
+          <div id="tools-container"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
