@@ -106,14 +106,19 @@ def get_system_overview():
     # CPU load average
     load_avg = os.getloadavg() if hasattr(os, "getloadavg") else (0.0, 0.0, 0.0)
 
-    # Check if Homebrew is installed
-    brew_installed = shutil.which("brew") is not None or Path("/usr/local/bin/brew").exists()
+    # Check if Homebrew is installed (Intel & Apple Silicon paths)
+    brew_installed = (
+        shutil.which("brew") is not None
+        or Path("/opt/homebrew/bin/brew").exists()
+        or Path("/usr/local/bin/brew").exists()
+    )
     oclp_installed = Path("/Applications/OpenCore-Patcher.app").exists()
 
-    # Determine Apple support status for Intel Macs
+    # Determine Apple architecture (Intel x86_64 & Apple Silicon arm64)
     macos_ver = sw_info.get("ProductVersion", platform.mac_ver()[0])
     arch = platform.machine()
     is_intel = arch == "x86_64"
+    is_apple_silicon = arch == "arm64"
 
     return {
         "app_name": APP_NAME,
@@ -121,8 +126,9 @@ def get_system_overview():
         "hostname": platform.node(),
         "arch": arch,
         "is_intel": is_intel,
-        "model_id": model_id or "Mac Intel",
-        "cpu_brand": cpu_brand or "Intel CPU",
+        "is_apple_silicon": is_apple_silicon,
+        "model_id": model_id or ("Apple Silicon Mac" if is_apple_silicon else "Mac Intel"),
+        "cpu_brand": cpu_brand or ("Apple Silicon" if is_apple_silicon else "Intel CPU"),
         "cpu_cores": int(cpu_cores) if cpu_cores.isdigit() else 0,
         "cpu_threads": int(cpu_threads) if cpu_threads.isdigit() else 0,
         "macos_name": sw_info.get("ProductName", "macOS"),
